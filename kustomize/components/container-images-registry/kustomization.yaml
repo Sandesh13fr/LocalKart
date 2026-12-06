@@ -23,8 +23,6 @@ images:
   newName: CONTAINER_IMAGES_REGISTRY/checkoutservice
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice
   newName: CONTAINER_IMAGES_REGISTRY/currencyservice
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice
-  newName: CONTAINER_IMAGES_REGISTRY/emailservice
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend
   newName: CONTAINER_IMAGES_REGISTRY/frontend
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator

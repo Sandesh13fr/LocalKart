@@ -23,8 +23,6 @@ images:
   newTag: CONTAINER_IMAGES_TAG
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice
   newTag: CONTAINER_IMAGES_TAG
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice
-  newTag: CONTAINER_IMAGES_TAG
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend
   newTag: CONTAINER_IMAGES_TAG
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator
