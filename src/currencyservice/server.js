@@ -15,6 +15,7 @@
  */
 
 const pino = require('pino');
+const { trace, context } = require('@opentelemetry/api');
 const logger = pino({
   name: 'currencyservice-server',
   messageKey: 'message',
@@ -22,6 +23,16 @@ const logger = pino({
     level (logLevelString, logLevelNum) {
       return { severity: logLevelString }
     }
+  },
+  mixin () {
+    const spanCtx = trace.getSpan(context.active())?.spanContext();
+    if (spanCtx && spanCtx.traceId && spanCtx.spanId) {
+      return {
+        trace_id: spanCtx.traceId,
+        span_id: spanCtx.spanId,
+      };
+    }
+    return {};
   }
 });
 
@@ -58,16 +69,28 @@ if(process.env.ENABLE_TRACING == "1") {
 
   const { OTLPTraceExporter } = require('@opentelemetry/exporter-otlp-grpc');
 
-  const collectorUrl = process.env.COLLECTOR_SERVICE_ADDR;
-  const traceExporter = new OTLPTraceExporter({url: collectorUrl});
-  const sdk = new opentelemetry.NodeSDK({
-    resource: resourceFromAttributes({
-      [ ATTR_SERVICE_NAME ]: process.env.OTEL_SERVICE_NAME || 'currencyservice',
-    }),
-    traceExporter: traceExporter,
-  });
+  const rawCollectorAddr = (process.env.COLLECTOR_SERVICE_ADDR || process.env.OTEL_EXPORTER_OTLP_ENDPOINT || '').trim();
+  const collectorUrl = rawCollectorAddr
+    ? (/^https?:\/\//i.test(rawCollectorAddr) ? rawCollectorAddr : `http://${rawCollectorAddr}`)
+    : '';
 
-  sdk.start()
+  if (!collectorUrl) {
+    logger.warn("Tracing enabled, but COLLECTOR_SERVICE_ADDR is not set; skipping trace exporter setup.");
+  } else {
+    try {
+      const traceExporter = new OTLPTraceExporter({url: collectorUrl});
+      const sdk = new opentelemetry.NodeSDK({
+        resource: resourceFromAttributes({
+          [ ATTR_SERVICE_NAME ]: process.env.OTEL_SERVICE_NAME || 'currencyservice',
+        }),
+        traceExporter: traceExporter,
+      });
+
+      sdk.start();
+    } catch (err) {
+      logger.warn(`Failed to initialize OpenTelemetry tracing: ${err.message}`);
+    }
+  }
 }
 else {
   logger.info("Tracing disabled.")

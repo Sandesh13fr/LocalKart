@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"cloud.google.com/go/profiler"
@@ -30,7 +31,9 @@ import (
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -165,20 +168,64 @@ func initStats(log logrus.FieldLogger) {
 }
 
 func initTracing(log logrus.FieldLogger, ctx context.Context, svc *frontendServer) (*sdktrace.TracerProvider, error) {
-	mustMapEnv(&svc.collectorAddr, "COLLECTOR_SERVICE_ADDR")
-	mustConnGRPC(ctx, &svc.collectorConn, svc.collectorAddr)
+	serviceName := os.Getenv("OTEL_SERVICE_NAME")
+	if serviceName == "" {
+		serviceName = "frontend"
+	}
+	res := resource.NewWithAttributes(
+		semconv.SchemaURL,
+		semconv.ServiceName(serviceName),
+	)
+
+	collectorAddr := os.Getenv("COLLECTOR_SERVICE_ADDR")
+	if collectorAddr == "" {
+		collectorAddr = os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
+		collectorAddr = strings.TrimPrefix(collectorAddr, "http://")
+		collectorAddr = strings.TrimPrefix(collectorAddr, "https://")
+		collectorAddr = strings.TrimSuffix(collectorAddr, "/")
+	}
+
+	if collectorAddr == "" {
+		log.Warn("Tracing enabled, but COLLECTOR_SERVICE_ADDR and OTEL_EXPORTER_OTLP_ENDPOINT are empty; skipping exporter setup")
+		tp := sdktrace.NewTracerProvider(
+			sdktrace.WithResource(res),
+			sdktrace.WithSampler(sdktrace.AlwaysSample()))
+		otel.SetTracerProvider(tp)
+		return tp, nil
+	}
+
+	svc.collectorAddr = collectorAddr
+	conn, err := grpc.NewClient(svc.collectorAddr,
+		grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		log.Warnf("warn: Failed to create collector gRPC client (%s): %v", svc.collectorAddr, err)
+		tp := sdktrace.NewTracerProvider(
+			sdktrace.WithResource(res),
+			sdktrace.WithSampler(sdktrace.AlwaysSample()))
+		otel.SetTracerProvider(tp)
+		return tp, err
+	}
+	svc.collectorConn = conn
+
 	exporter, err := otlptracegrpc.New(
 		ctx,
 		otlptracegrpc.WithGRPCConn(svc.collectorConn))
 	if err != nil {
 		log.Warnf("warn: Failed to create trace exporter: %v", err)
+		tp := sdktrace.NewTracerProvider(
+			sdktrace.WithResource(res),
+			sdktrace.WithSampler(sdktrace.AlwaysSample()))
+		otel.SetTracerProvider(tp)
+		return tp, err
 	}
+
 	tp := sdktrace.NewTracerProvider(
 		sdktrace.WithBatcher(exporter),
+		sdktrace.WithResource(res),
 		sdktrace.WithSampler(sdktrace.AlwaysSample()))
 	otel.SetTracerProvider(tp)
 
-	return tp, err
+	return tp, nil
 }
 
 func initProfiling(log logrus.FieldLogger, service, version string) {

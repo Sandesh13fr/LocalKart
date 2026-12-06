@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sirupsen/logrus"
 	pb "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice/genproto"
 	"google.golang.org/grpc/codes"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
@@ -38,10 +39,15 @@ func (p *productCatalog) Watch(req *healthpb.HealthCheckRequest, ws healthpb.Hea
 	return status.Errorf(codes.Unimplemented, "health check via Watch not implemented")
 }
 
-func (p *productCatalog) ListProducts(context.Context, *pb.Empty) (*pb.ListProductsResponse, error) {
+func (p *productCatalog) ListProducts(ctx context.Context, _ *pb.Empty) (*pb.ListProductsResponse, error) {
 	time.Sleep(extraLatency)
 
-	return &pb.ListProductsResponse{Products: p.parseCatalog()}, nil
+	products := p.parseCatalog()
+	logWithTrace(ctx).WithFields(logrus.Fields{
+		"products_count":   len(products),
+		"extra_latency_ms": extraLatency.Milliseconds(),
+	}).Info("[ListProducts] listed products")
+	return &pb.ListProductsResponse{Products: products}, nil
 }
 
 func (p *productCatalog) GetProduct(ctx context.Context, req *pb.GetProductRequest) (*pb.Product, error) {
@@ -50,10 +56,18 @@ func (p *productCatalog) GetProduct(ctx context.Context, req *pb.GetProductReque
 	catalog := p.parseCatalog()
 	for _, product := range catalog {
 		if req.Id == product.Id {
+			logWithTrace(ctx).WithFields(logrus.Fields{
+				"product_id":       req.Id,
+				"extra_latency_ms": extraLatency.Milliseconds(),
+			}).Info("[GetProduct] found product")
 			return product, nil
 		}
 	}
 
+	logWithTrace(ctx).WithFields(logrus.Fields{
+		"product_id":       req.Id,
+		"extra_latency_ms": extraLatency.Milliseconds(),
+	}).Warn("[GetProduct] product not found")
 	return nil, status.Errorf(codes.NotFound, "no product with ID %s", req.Id)
 }
 
@@ -68,6 +82,11 @@ func (p *productCatalog) SearchProducts(ctx context.Context, req *pb.SearchProdu
 		}
 	}
 
+	logWithTrace(ctx).WithFields(logrus.Fields{
+		"query":            req.Query,
+		"results_count":    len(ps),
+		"extra_latency_ms": extraLatency.Milliseconds(),
+	}).Info("[SearchProducts] searched products")
 	return &pb.SearchProductsResponse{Results: ps}, nil
 }
 
