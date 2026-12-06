@@ -23,8 +23,6 @@ images:
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice
-  tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator

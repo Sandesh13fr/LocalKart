@@ -20,7 +20,6 @@ resources:
 - network-policy-cartservice.yaml
 - network-policy-checkoutservice.yaml
 - network-policy-currencyservice.yaml
-- network-policy-emailservice.yaml
 - network-policy-frontend.yaml
 - network-policy-loadgenerator.yaml
 - network-policy-paymentservice.yaml

@@ -184,9 +184,6 @@ spec:
           app: {{ .Values.currencyService.name }}
     - podSelector:
         matchLabels:
-          app: {{ .Values.emailService.name }}
-    - podSelector:
-        matchLabels:
           app: {{ .Values.frontend.name }}
     - podSelector:
         matchLabels:
@@ -244,7 +241,6 @@ spec:
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.cartService.name }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.checkoutService.name }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.currencyService.name }}
-        - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.emailService.name }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.frontend.name }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.loadGenerator.name }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.paymentService.name }}
