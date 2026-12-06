@@ -27,20 +27,20 @@ resources:
 - shippingservice.yaml
 images:
 - name: ghcr.io/sandesh13fr/localkart/adservice
-  newTag: latest
+  newTag: sha-71a784e
 - name: ghcr.io/sandesh13fr/localkart/cartservice
-  newTag: latest
+  newTag: sha-71a784e
 - name: ghcr.io/sandesh13fr/localkart/checkoutservice
-  newTag: latest
+  newTag: sha-71a784e
 - name: ghcr.io/sandesh13fr/localkart/currencyservice
-  newTag: latest
+  newTag: sha-71a784e
 - name: ghcr.io/sandesh13fr/localkart/frontend
-  newTag: latest
+  newTag: sha-71a784e
 - name: ghcr.io/sandesh13fr/localkart/loadgenerator
-  newTag: latest
+  newTag: sha-71a784e
 - name: ghcr.io/sandesh13fr/localkart/paymentservice
-  newTag: latest
+  newTag: sha-71a784e
 - name: ghcr.io/sandesh13fr/localkart/productcatalogservice
-  newTag: latest
+  newTag: sha-71a784e
 - name: ghcr.io/sandesh13fr/localkart/shippingservice
-  newTag: latest
+  newTag: sha-71a784e
