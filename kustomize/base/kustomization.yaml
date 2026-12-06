@@ -20,7 +20,27 @@ resources:
 - checkoutservice.yaml
 - currencyservice.yaml
 - frontend.yaml
+- ingress.yaml
 - loadgenerator.yaml
 - paymentservice.yaml
 - productcatalogservice.yaml
 - shippingservice.yaml
+images:
+- name: ghcr.io/sandesh13fr/localkart/adservice
+  newTag: latest
+- name: ghcr.io/sandesh13fr/localkart/cartservice
+  newTag: latest
+- name: ghcr.io/sandesh13fr/localkart/checkoutservice
+  newTag: latest
+- name: ghcr.io/sandesh13fr/localkart/currencyservice
+  newTag: latest
+- name: ghcr.io/sandesh13fr/localkart/frontend
+  newTag: latest
+- name: ghcr.io/sandesh13fr/localkart/loadgenerator
+  newTag: latest
+- name: ghcr.io/sandesh13fr/localkart/paymentservice
+  newTag: latest
+- name: ghcr.io/sandesh13fr/localkart/productcatalogservice
+  newTag: latest
+- name: ghcr.io/sandesh13fr/localkart/shippingservice
+  newTag: latest

@@ -15,21 +15,21 @@
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 images:
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice
+- name: ghcr.io/sandesh13fr/localkart/adservice
   newTag: CONTAINER_IMAGES_TAG
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice
+- name: ghcr.io/sandesh13fr/localkart/cartservice
   newTag: CONTAINER_IMAGES_TAG
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice
+- name: ghcr.io/sandesh13fr/localkart/checkoutservice
   newTag: CONTAINER_IMAGES_TAG
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice
+- name: ghcr.io/sandesh13fr/localkart/currencyservice
   newTag: CONTAINER_IMAGES_TAG
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend
+- name: ghcr.io/sandesh13fr/localkart/frontend
   newTag: CONTAINER_IMAGES_TAG
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator
+- name: ghcr.io/sandesh13fr/localkart/loadgenerator
   newTag: CONTAINER_IMAGES_TAG
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice
+- name: ghcr.io/sandesh13fr/localkart/paymentservice
   newTag: CONTAINER_IMAGES_TAG
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice
+- name: ghcr.io/sandesh13fr/localkart/productcatalogservice
   newTag: CONTAINER_IMAGES_TAG
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice
+- name: ghcr.io/sandesh13fr/localkart/shippingservice
   newTag: CONTAINER_IMAGES_TAG

@@ -43,7 +43,7 @@ spec:
               - ALL
           privileged: false
           readOnlyRootFilesystem: true
-        image: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice:v0.10.7
+        image: ghcr.io/sandesh13fr/localkart/currencyservice:latest
         ports:
         - name: grpc
           containerPort: 7000
@@ -60,7 +60,7 @@ spec:
             port: 7000
         resources:
           requests:
-            cpu: 100m
+            cpu: 50m
             memory: 64Mi
           limits:
             cpu: 200m

@@ -15,21 +15,21 @@
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 images:
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice
+- name: ghcr.io/sandesh13fr/localkart/adservice
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice
+- name: ghcr.io/sandesh13fr/localkart/cartservice
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice
+- name: ghcr.io/sandesh13fr/localkart/checkoutservice
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice
+- name: ghcr.io/sandesh13fr/localkart/currencyservice
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend
+- name: ghcr.io/sandesh13fr/localkart/frontend
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator
+- name: ghcr.io/sandesh13fr/localkart/loadgenerator
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice
+- name: ghcr.io/sandesh13fr/localkart/paymentservice
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice
+- name: ghcr.io/sandesh13fr/localkart/productcatalogservice
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice
+- name: ghcr.io/sandesh13fr/localkart/shippingservice
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
