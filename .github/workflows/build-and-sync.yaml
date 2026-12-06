@@ -13,6 +13,10 @@ on:
       - 'kustomize/base/kustomization.yaml'
   workflow_dispatch:
 
+concurrency:
+  group: build-and-sync-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -71,8 +75,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ghcr.io/${{ env.OWNER_LOWER }}/localkart/${{ matrix.service }}:sha-${{ env.SHORT_SHA }},ghcr.io/${{ env.OWNER_LOWER }}/localkart/${{ matrix.service }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
   sync-manifests:
     needs: build
