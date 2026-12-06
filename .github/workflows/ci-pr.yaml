@@ -23,8 +23,6 @@ on:
       - 'LICENSE'
       - 'kustomize/**'
       - '.github/workflows/kustomize-build-ci.yaml'
-      - 'terraform/**'
-      - '.github/workflows/terraform-validate-ci.yaml'
       - 'helm-chart/**'
       - '.github/workflows/helm-chart-ci.yaml'
 
@@ -48,25 +46,17 @@ jobs:
     - uses: actions/setup-go@v7
       with:
         go-version: '1.27'
-    - name: Go Unit Tests
+    - name: Go Build & Unit Tests
       timeout-minutes: 10
       run: |
-        for GO_PACKAGE in "shippingservice" "productcatalogservice" "frontend/validator"; do
-          echo "Testing $GO_PACKAGE..."
+        for GO_PACKAGE in "frontend" "checkoutservice" "shippingservice" "productcatalogservice"; do
+          echo "Building & testing $GO_PACKAGE..."
           pushd src/$GO_PACKAGE
-          go test
+          go build ./...
+          go test ./...
           popd
         done
     - name: C# Unit Tests
       timeout-minutes: 10
       run: |
         dotnet test src/cartservice/
-    - name: Save PR Number
-      run: |
-        mkdir -p .pr
-        echo "${{ github.event.pull_request.number }}" > .pr/PR_NUMBER
-    - name: Upload PR Number Artifact
-      uses: actions/upload-artifact@v7
-      with:
-        name: pr_number
-        path: .pr/PR_NUMBER
