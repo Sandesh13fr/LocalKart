@@ -15,6 +15,7 @@
  */
 
 const pino = require('pino');
+const { trace, context } = require('@opentelemetry/api');
 
 module.exports = pino({
   name: 'paymentservice-server',
@@ -23,5 +24,15 @@ module.exports = pino({
     level (logLevelString, logLevelNum) {
       return { severity: logLevelString }
     }
+  },
+  mixin () {
+    const spanCtx = trace.getSpan(context.active())?.spanContext();
+    if (spanCtx && spanCtx.traceId && spanCtx.spanId) {
+      return {
+        trace_id: spanCtx.traceId,
+        span_id: spanCtx.spanId,
+      };
+    }
+    return {};
   }
 });

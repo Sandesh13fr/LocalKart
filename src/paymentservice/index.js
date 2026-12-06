@@ -31,34 +31,46 @@ if (process.env.DISABLE_PROFILER) {
 }
 
 
+// Register gRPC OTel Instrumentation for trace propagation
+// before requiring ./server (which loads @grpc/grpc-js).
+const { GrpcInstrumentation } = require('@opentelemetry/instrumentation-grpc');
+const { registerInstrumentations } = require('@opentelemetry/instrumentation');
+
+registerInstrumentations({
+  instrumentations: [new GrpcInstrumentation()]
+});
+
 if (process.env.ENABLE_TRACING == "1") {
   logger.info("Tracing enabled.")
 
   const { resourceFromAttributes } = require('@opentelemetry/resources');
-
-  const { ATTR_SERVICE_NAME }= require('@opentelemetry/semantic-conventions');
-
-  const { GrpcInstrumentation } = require('@opentelemetry/instrumentation-grpc');
-  const { registerInstrumentations } = require('@opentelemetry/instrumentation');
+  const { ATTR_SERVICE_NAME } = require('@opentelemetry/semantic-conventions');
   const opentelemetry = require('@opentelemetry/sdk-node');
-
   const { OTLPTraceExporter } = require('@opentelemetry/exporter-otlp-grpc');
 
-  const collectorUrl = process.env.COLLECTOR_SERVICE_ADDR;
-  const traceExporter = new OTLPTraceExporter({url: collectorUrl});
+  const rawCollectorAddr = (process.env.COLLECTOR_SERVICE_ADDR || process.env.OTEL_EXPORTER_OTLP_ENDPOINT || '').trim();
+  const collectorUrl = rawCollectorAddr
+    ? (/^https?:\/\//i.test(rawCollectorAddr) ? rawCollectorAddr : `http://${rawCollectorAddr}`)
+    : '';
 
-  const sdk = new opentelemetry.NodeSDK({
-    resource: resourceFromAttributes({
-      [ATTR_SERVICE_NAME]: process.env.OTEL_SERVICE_NAME || 'paymentservice',
-    }),
-    traceExporter: traceExporter,
-  });
+  if (!collectorUrl) {
+    logger.warn("Tracing enabled, but COLLECTOR_SERVICE_ADDR is not set; skipping trace exporter setup.");
+  } else {
+    try {
+      const traceExporter = new OTLPTraceExporter({ url: collectorUrl });
 
-  registerInstrumentations({
-    instrumentations: [new GrpcInstrumentation()]
-  });
+      const sdk = new opentelemetry.NodeSDK({
+        resource: resourceFromAttributes({
+          [ATTR_SERVICE_NAME]: process.env.OTEL_SERVICE_NAME || 'paymentservice',
+        }),
+        traceExporter: traceExporter,
+      });
 
-  sdk.start()
+      sdk.start();
+    } catch (err) {
+      logger.warn(`Failed to initialize OpenTelemetry tracing: ${err.message}`);
+    }
+  }
 } else {
   logger.info("Tracing disabled.")
 }
