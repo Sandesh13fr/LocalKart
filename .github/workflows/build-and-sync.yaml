@@ -1,0 +1,102 @@
+name: "Build Multi-Arch Images and Sync GitOps"
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'argocd/**'
+      - 'observability/**'
+      - 'scripts/**'
+      - 'kustomize/base/kustomization.yaml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: frontend
+            context: src/frontend
+          - service: checkoutservice
+            context: src/checkoutservice
+          - service: productcatalogservice
+            context: src/productcatalogservice
+          - service: shippingservice
+            context: src/shippingservice
+          - service: cartservice
+            context: src/cartservice/src
+          - service: currencyservice
+            context: src/currencyservice
+          - service: paymentservice
+            context: src/paymentservice
+          - service: adservice
+            context: src/adservice
+          - service: loadgenerator
+            context: src/loadgenerator
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute image metadata
+        run: |
+          echo "OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+          echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Build and push ${{ matrix.service }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/${{ env.OWNER_LOWER }}/localkart/${{ matrix.service }}:sha-${{ env.SHORT_SHA }},ghcr.io/${{ env.OWNER_LOWER }}/localkart/${{ matrix.service }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  sync-manifests:
+    needs: build
+    runs-on: ubuntu-24.04
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: main
+
+      - name: Update Kustomize image tags and push
+        run: |
+          SHORT_SHA=${GITHUB_SHA::7}
+          sed -i "s|newTag: .*|newTag: sha-${SHORT_SHA}|g" kustomize/base/kustomization.yaml
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add kustomize/base/kustomization.yaml
+            git commit -m "chore(gitops): update image tags to sha-${SHORT_SHA} [skip ci]"
+            git push origin main
+          else
+            echo "No changes to kustomize/base/kustomization.yaml; skipping commit."
+          fi

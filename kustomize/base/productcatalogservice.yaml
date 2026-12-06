@@ -43,7 +43,7 @@ spec:
               - ALL
           privileged: false
           readOnlyRootFilesystem: true
-        image: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice:v0.10.7
+        image: ghcr.io/sandesh13fr/localkart/productcatalogservice:latest
         ports:
         - containerPort: 3550
         env:
@@ -59,7 +59,7 @@ spec:
             port: 3550
         resources:
           requests:
-            cpu: 100m
+            cpu: 50m
             memory: 64Mi
           limits:
             cpu: 200m

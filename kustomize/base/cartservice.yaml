@@ -43,7 +43,7 @@ spec:
               - ALL
           privileged: false
           readOnlyRootFilesystem: true
-        image: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice:v0.10.7
+        image: ghcr.io/sandesh13fr/localkart/cartservice:latest
         ports:
         - containerPort: 7070
         env:
@@ -51,11 +51,11 @@ spec:
           value: "redis-cart:6379"
         resources:
           requests:
-            cpu: 200m
+            cpu: 100m
             memory: 64Mi
           limits:
-            cpu: 300m
-            memory: 128Mi
+            cpu: 250m
+            memory: 160Mi
         readinessProbe:
           initialDelaySeconds: 15
           grpc:
@@ -132,10 +132,10 @@ spec:
         resources:
           limits:
             memory: 256Mi
-            cpu: 125m
+            cpu: 150m
           requests:
-            cpu: 70m
-            memory: 200Mi
+            cpu: 50m
+            memory: 128Mi
       volumes:
       - name: redis-data
         emptyDir: {}
