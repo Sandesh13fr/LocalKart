@@ -137,9 +137,6 @@ spec:
     - podSelector:
         matchLabels:
           app: {{ .Values.checkoutService.name }}
-    - podSelector:
-        matchLabels:
-          app: {{ .Values.recommendationService.name }}
     ports:
      - port: 3550
        protocol: TCP
@@ -182,7 +179,6 @@ spec:
         {{- if .Values.serviceAccounts.create }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.frontend.name }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.checkoutService.name }}
-        - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.recommendationService.name }}
         {{- else }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/default
         {{- end }}

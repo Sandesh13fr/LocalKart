@@ -31,7 +31,5 @@ images:
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice
-  tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice
   tagSuffix: CONTAINER_IMAGES_TAG_SUFFIX
