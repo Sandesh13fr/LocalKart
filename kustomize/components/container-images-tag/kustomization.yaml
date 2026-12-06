@@ -31,7 +31,5 @@ images:
   newTag: CONTAINER_IMAGES_TAG
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice
   newTag: CONTAINER_IMAGES_TAG
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice
-  newTag: CONTAINER_IMAGES_TAG
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice
   newTag: CONTAINER_IMAGES_TAG

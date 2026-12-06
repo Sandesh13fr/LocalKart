@@ -31,8 +31,6 @@ images:
   newName: CONTAINER_IMAGES_REGISTRY/paymentservice
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice
   newName: CONTAINER_IMAGES_REGISTRY/productcatalogservice
-- name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice
-  newName: CONTAINER_IMAGES_REGISTRY/recommendationservice
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice
   newName: CONTAINER_IMAGES_REGISTRY/shippingservice
 - name: redis

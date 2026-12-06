@@ -196,9 +196,6 @@ spec:
           app: {{ .Values.productCatalogService.name }}
     - podSelector:
         matchLabels:
-          app: {{ .Values.recommendationService.name }}
-    - podSelector:
-        matchLabels:
           app: {{ .Values.shippingService.name }}
     ports:
      - port: 4317
@@ -245,7 +242,6 @@ spec:
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.loadGenerator.name }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.paymentService.name }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.productCatalogService.name }}
-        - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.recommendationService.name }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/{{ .Values.shippingService.name }}
         {{- else }}
         - cluster.local/ns/{{ .Release.Namespace }}/sa/default

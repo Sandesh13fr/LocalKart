@@ -23,5 +23,4 @@ resources:
 - loadgenerator.yaml
 - paymentservice.yaml
 - productcatalogservice.yaml
-- recommendationservice.yaml
 - shippingservice.yaml

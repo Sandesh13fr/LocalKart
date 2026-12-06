@@ -164,17 +164,6 @@ productCatalogService:
       cpu: 200m
       memory: 128Mi
 
-recommendationService:
-  create: true
-  name: recommendationservice
-  resources:
-    requests:
-      cpu: 100m
-      memory: 220Mi
-    limits:
-      cpu: 200m
-      memory: 450Mi
-
 shippingService:
   create: true
   name: shippingservice
