@@ -60,6 +60,19 @@ data:
           nodeGraph:
             enabled: true
 ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: grafana-storage
+  namespace: observability
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -69,6 +82,8 @@ metadata:
     app: grafana
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: grafana
@@ -81,14 +96,33 @@ spec:
         fsGroup: 472
         runAsNonRoot: true
         runAsUser: 472
+      initContainers:
+        - name: fix-permissions
+          image: busybox:1.38.0@sha256:dc2d74b28e4cf8984fa52af1f39bc7c3d9c73760b41a74d629f5d11b1ab28616
+          command:
+            - sh
+            - -c
+            - chown -R 472:472 /var/lib/grafana
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+          volumeMounts:
+            - name: storage
+              mountPath: /var/lib/grafana
       containers:
         - name: grafana
           image: grafana/grafana:11.4.0
           env:
             - name: GF_SECURITY_ADMIN_USER
-              value: admin
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-admin-credentials
+                  key: admin-user
             - name: GF_SECURITY_ADMIN_PASSWORD
-              value: admin
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-admin-credentials
+                  key: admin-password
             - name: GF_AUTH_ANONYMOUS_ENABLED
               value: "false"
             - name: GF_USERS_ALLOW_SIGN_UP
@@ -139,7 +173,8 @@ spec:
           configMap:
             name: grafana-dashboard-files
         - name: storage
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: grafana-storage
 ---
 apiVersion: v1
 kind: Service
