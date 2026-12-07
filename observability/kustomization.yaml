@@ -8,3 +8,11 @@ resources:
   - promtail.yaml
   - tempo.yaml
   - grafana.yaml
+  - grafana-dashboard-provider.yaml
+configMapGenerator:
+  - name: grafana-dashboard-files
+    namespace: observability
+    files:
+      - dashboards/localkart-overview.json
+generatorOptions:
+  disableNameSuffixHash: true

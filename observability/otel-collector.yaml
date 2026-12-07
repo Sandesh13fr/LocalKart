@@ -39,7 +39,6 @@ data:
           - name: rpc.system
           - name: rpc.service
           - name: rpc.method
-          - name: status.code
         exemplars:
           enabled: true
       servicegraph:
