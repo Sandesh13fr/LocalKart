@@ -110,6 +110,11 @@ spec:
       containers:
         - name: promtail
           image: grafana/promtail:3.3.2
+          env:
+            - name: HOSTNAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
           args:
             - -config.file=/etc/promtail/promtail.yaml
           ports:
