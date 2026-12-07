@@ -7,15 +7,34 @@ K3s-ready Kustomize stack providing open-source observability infrastructure in 
 - **Loki (`loki`)**: Single-binary log store (`:3100`) using TSDB v13 schema and structured metadata.
 - **Promtail (`promtail`)**: DaemonSet tailing `/var/log/pods` for `localkart` and `observability` namespaces, parsing CRI + JSON logs and extracting `severity` as a label while keeping `trace_id` / `span_id` out of index labels.
 - **Tempo (`tempo`)**: Distributed tracing backend (`:4317` OTLP gRPC, `:3200` HTTP) with `metrics_generator` (`service-graphs`, `span-metrics`) remote-writing to Prometheus.
-- **Grafana (`grafana`)**: Provisioned with pre-wired correlated **Prometheus** (`uid: prometheus`), **Loki** (`uid: loki`), and **Tempo** (`uid: tempo`) datasources.
+- **Grafana (`grafana`)**: Provisioned with pre-wired correlated **Prometheus** (`uid: prometheus`), **Loki** (`uid: loki`), and **Tempo** (`uid: tempo`) datasources, anonymous auth disabled, and persistent `local-path` storage.
 
-## Deploy
+## 1. Create Grafana Admin Secret (Required First)
+
+`grafana` reads `GF_SECURITY_ADMIN_USER` and `GF_SECURITY_ADMIN_PASSWORD` from the `grafana-admin-credentials` Secret in `observability`. Create it imperatively **before** applying `observability/` (never commit credentials to Git):
+
+```bash
+kubectl create namespace observability --dry-run=client -o yaml | kubectl apply -f -
+kubectl create secret generic grafana-admin-credentials -n observability \
+  --from-literal=admin-user=admin \
+  --from-literal=admin-password="$(openssl rand -base64 18)"
+```
+
+## 2. Deploy
 
 ```bash
 kubectl apply -k observability/
 ```
 
-## Verify Pods
+## 3. Storage & Retention Bounds
+
+- **Grafana Persistence**: `PersistentVolumeClaim/grafana-storage` (`2Gi`, `ReadWriteOnce`, `storageClassName: local-path`) mounts `/var/lib/grafana` using a `Recreate` deployment strategy so dashboards, user state, and plugin data persist across pod restarts.
+- **24h Retention & Resource Bounds** (backed by `emptyDir` for low-overhead single-node operation):
+  - **Prometheus**: `--storage.tsdb.retention.time=24h` and `--storage.tsdb.retention.size=4GB` TSDB cap (`512Mi` memory limit).
+  - **Tempo**: `compactor.compaction.block_retention: 24h` (`768Mi` memory limit).
+  - **Loki**: `limits_config.retention_period: 24h` with compactor retention enabled (`384Mi` memory limit).
+
+## 4. Verify Pods
 
 ```bash
 kubectl get pods -n observability
@@ -23,23 +42,38 @@ kubectl rollout status deployment/otel-collector deployment/prometheus deploymen
 kubectl rollout status daemonset/promtail -n observability
 ```
 
-## Access Grafana
+## 5. Access Grafana & Retrieve Password
 
-- **NodePort (EC2 / K3s)**: `http://<EC2_PUBLIC_IP>:30300`
-- **Port-forward (local)**:
+Keep Grafana NodePort `30300` **private** in AWS Security Groups. On EC2, tunnel over SSH and port-forward locally:
 
 ```bash
+ssh -i <key.pem> -L 3000:localhost:3000 ubuntu@<EC2_PUBLIC_IP>
+# Inside the SSH session:
 kubectl port-forward -n observability svc/grafana 3000:3000
 ```
 
-Open `http://localhost:3000` and sign in with `admin` / `admin`.
+For a local cluster (OrbStack/K3s/kind), run `kubectl port-forward -n observability svc/grafana 3000:3000` directly, then open `http://localhost:3000`.
 
-## OTLP Ingest Endpoints (Cluster-Internal)
+Retrieve the generated `admin` password from the cluster:
+
+```bash
+kubectl -n observability get secret grafana-admin-credentials -o jsonpath='{.data.admin-password}' | base64 -d; echo
+```
+
+## 6. OTLP Ingest Endpoints (Cluster-Internal)
 
 - gRPC: `otel-collector.observability.svc.cluster.local:4317`
 - HTTP: `http://otel-collector.observability.svc.cluster.local:4318`
 
-## Verify Correlation in Grafana Explore
+## 7. Query Note: Avoid Service-Graph Double Counting
+
+Both `otel-collector` (`servicegraph` connector scraped on `:8889`) and `tempo` (`metrics_generator` remote-writing with external label `source="tempo"`) emit `traces_service_graph_*` metrics to Prometheus. Always filter PromQL queries with `source="tempo"` when querying service-graph metrics so request counts and latencies are not double-counted:
+
+```promql
+sum by (client, server) (rate(traces_service_graph_request_total{source="tempo"}[5m]))
+```
+
+## 8. Verify Correlation in Grafana Explore
 
 1. **Metrics → Traces (Prometheus Exemplars)**: Query a span-derived histogram (e.g. `traces_spanmetrics_latency_bucket`) with **Exemplars** enabled in Explore and click an exemplar diamond to jump directly to the trace in **Tempo**.
 2. **Traces → Logs (Tempo → Loki)**: Open any trace in **Tempo** and click **Logs for this span** to run `{namespace="localkart"} |= "<traceId>"` against **Loki**.
